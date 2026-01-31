@@ -13,23 +13,24 @@ export function useNotes() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
   }, [notes]);
 
-  const createNote = (title: string, content: string): Note => {
+  const createNote = (title: string, content: string, dueDate?: number): Note => {
     const newNote: Note = {
       id: crypto.randomUUID(),
       title,
       content,
       createdAt: Date.now(),
       updatedAt: Date.now(),
+      dueDate,
     };
     setNotes((prev) => [newNote, ...prev]);
     return newNote;
   };
 
-  const updateNote = (id: string, title: string, content: string) => {
+  const updateNote = (id: string, title: string, content: string, dueDate?: number) => {
     setNotes((prev) =>
       prev.map((note) =>
         note.id === id
-          ? { ...note, title, content, updatedAt: Date.now() }
+          ? { ...note, title, content, dueDate, updatedAt: Date.now() }
           : note
       )
     );

@@ -3,30 +3,42 @@ import type { Note } from '../types';
 
 interface NoteEditorProps {
   note: Note | null;
-  onSave: (title: string, content: string) => void;
+  onSave: (title: string, content: string, dueDate?: number) => void;
   onCancel: () => void;
+}
+
+function timestampToDatetimeLocal(timestamp: number): string {
+  const date = new Date(timestamp);
+  const offset = date.getTimezoneOffset();
+  const local = new Date(date.getTime() - offset * 60 * 1000);
+  return local.toISOString().slice(0, 16);
 }
 
 export function NoteEditor({ note, onSave, onCancel }: NoteEditorProps) {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [dueDate, setDueDate] = useState('');
 
   useEffect(() => {
     if (note) {
       setTitle(note.title);
       setContent(note.content);
+      setDueDate(note.dueDate ? timestampToDatetimeLocal(note.dueDate) : '');
     } else {
       setTitle('');
       setContent('');
+      setDueDate('');
     }
   }, [note]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() && !content.trim()) return;
-    onSave(title.trim(), content.trim());
+    const dueDateTimestamp = dueDate ? new Date(dueDate).getTime() : undefined;
+    onSave(title.trim(), content.trim(), dueDateTimestamp);
     setTitle('');
     setContent('');
+    setDueDate('');
   };
 
   return (
@@ -54,6 +66,17 @@ export function NoteEditor({ note, onSave, onCancel }: NoteEditorProps) {
             rows={6}
             className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
+          <div className="mt-3">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Fecha de vencimiento (opcional)
+            </label>
+            <input
+              type="datetime-local"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
         </div>
         <div className="flex justify-end gap-3 px-6 py-4 bg-gray-50 dark:bg-gray-700 rounded-b-2xl">
           <button

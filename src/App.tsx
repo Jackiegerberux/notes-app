@@ -21,11 +21,11 @@ function App() {
     setIsEditorOpen(true);
   };
 
-  const handleSave = (title: string, content: string) => {
+  const handleSave = (title: string, content: string, dueDate?: number) => {
     if (editingNote) {
-      updateNote(editingNote.id, title, content);
+      updateNote(editingNote.id, title, content, dueDate);
     } else {
-      createNote(title, content);
+      createNote(title, content, dueDate);
     }
     setIsEditorOpen(false);
     setEditingNote(null);
